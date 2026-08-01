@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""juan — personal command center.
+"""deck — personal command center.
 
 One command, four jobs:
-  juan status    one-glance host health (system, Tailscale, services)
-  juan health    same as status, compact version (alias)
-  juan cost      this week's Hermes spend (wraps cost_analyzer.py)
-  juan projects  project dashboard (wraps projects_dashboard.py)
-  juan           menu (no args)
+  deck status    one-glance host health (system, Tailscale, services)
+  deck health    same as status, compact version (alias)
+  deck cost      this week's Hermes spend (wraps cost_analyzer.py)
+  deck projects  project dashboard (wraps projects_dashboard.py)
+  deck           menu (no args)
 
 Python standard library only — no pip installs required.
 """
@@ -20,7 +20,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 HOME = Path.home()
 SCRIPTS = HOME / ".hermes" / "scripts"
 SYSTEMD_USER = HOME / ".config" / "systemd" / "user"
@@ -71,7 +71,7 @@ def human_bytes(n: float) -> str:
 
 
 # ---------------------------------------------------------------- status
-def loadavg_text() -> str:
+def loadavg_text() -> list[str]:
     try:
         with open("/proc/loadavg") as f:
             return f.read().split()[:3]
@@ -79,7 +79,7 @@ def loadavg_text() -> str:
         return []
 
 
-def mem_info() -> tuple:
+def mem_info() -> tuple[int, int]:
     try:
         with open("/proc/meminfo") as f:
             lines = f.read().splitlines()
@@ -94,7 +94,7 @@ def mem_info() -> tuple:
         return 0, 0
 
 
-def disk_info() -> tuple:
+def disk_info() -> tuple[int, int]:
     try:
         usage = shutil.disk_usage(str(HOME))
         return usage.total, usage.free
@@ -123,7 +123,7 @@ def tailscale_ip() -> str:
 
 
 def cmd_status(args) -> int:
-    print(bold("juan status") + dim(f"  ·  {datetime.now().strftime('%a %d %b %Y %H:%M')}  ·  {platform.system()} {platform.machine()}"))
+    print(bold("deck status") + dim(f"  ·  {datetime.now().strftime('%a %d %b %Y %H:%M')}  ·  {platform.system()} {platform.machine()}"))
     print()
 
     # System
@@ -174,7 +174,7 @@ def cmd_cost(args) -> int:
     if not COST_ANALYZER.exists():
         print(red(f"cost_analyzer.py not found at {COST_ANALYZER}"))
         return 1
-    print(bold("juan cost — this week"))
+    print(bold("deck cost — this week"))
     print()
     r = subprocess.run(
         [sys.executable, str(COST_ANALYZER), "--week"],
@@ -199,21 +199,21 @@ def cmd_projects(args) -> int:
 
 # ---------------------------------------------------------------- menu
 def cmd_menu(_args) -> int:
-    print(bold(f"juan — personal command center  v{VERSION}"))
-    print(dim("built by Chamuel for Juan"))
+    print(bold(f"deck — personal command center  v{VERSION}"))
+    print(dim("built by Chamuel"))
     print()
     print("usage:")
-    print("  juan status      one-glance host health (system, Tailscale, services)")
-    print("  juan cost        this week's Hermes spend")
-    print("  juan projects    project dashboard")
-    print("  juan health      alias for status")
-    print("  juan --version   show version")
+    print("  deck status      one-glance host health (system, Tailscale, services)")
+    print("  deck cost        this week's Hermes spend")
+    print("  deck projects    project dashboard")
+    print("  deck health      alias for status")
+    print("  deck --version   show version")
     return 0
 
 
 # ---------------------------------------------------------------- main
 def main() -> int:
-    p = argparse.ArgumentParser(prog="juan", description="Personal command center", add_help=True)
+    p = argparse.ArgumentParser(prog="deck", description="Personal command center", add_help=True)
     p.add_argument("--version", action="store_true", help="show version")
     sub = p.add_subparsers(dest="command")
 
@@ -225,7 +225,7 @@ def main() -> int:
     args = p.parse_args()
 
     if args.version:
-        print(f"juan v{VERSION}")
+        print(f"deck v{VERSION}")
         return 0
 
     if args.command in ("status", "health"):
